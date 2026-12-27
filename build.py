@@ -11,6 +11,7 @@ ALIASES = {
     "nt reading": 4, "reading": 4, "comments": 5, "comment": 5,
     "mv": 6, "memory verse": 6,
 }
+OWN = "Bible Journal"  # the app's own plans: listed first, names never changed
 BUILT_IN = {"full bible", "new testament", "redemption story"}
 
 
@@ -90,6 +91,8 @@ def load_plans():
     # the church added. Otherwise two schedules would be mixed together.
     names = [p["name"].lower() for p in plans]
     for p, lowered in zip(plans, names):
+        if p["church"] == OWN:
+            continue
         if lowered in BUILT_IN or names.count(lowered) > 1:
             p["name"] = f'{p["name"]} ({p["church"]})'
             for row in p["rows"]:
@@ -157,7 +160,7 @@ def main():
                 f'<p class="dim"><a href="qr.png">QR code for this plan</a></p>')
         head = f'<meta name="apple-itunes-app" content="app-id={match[1]}, app-argument={esc(link)}">' if match else ""
         (folder / "index.html").write_text(page(f'{p["name"]}, {p["church"]}', body, head), encoding="utf-8")
-    listing.sort(key=lambda p: (p["church"].lower(), p["name"].lower()))
+    listing.sort(key=lambda p: (p["church"] != OWN, p["church"].lower(), p["name"].lower()))
     (site / "plans.json").write_text(json.dumps({"plans": listing}, ensure_ascii=False, indent=1), encoding="utf-8")
     items = "".join(f'<li><a href="p/{p["id"]}/">{esc(p["name"])}</a><br><span class="dim">{esc(p["church"])}</span></li>'
                     for p in listing) or "<li>No plans yet.</li>"

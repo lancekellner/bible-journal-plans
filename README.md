@@ -11,3 +11,6 @@ already added the plan keep the version they have.
 
 If a file has a problem, the Actions tab shows a red X with the reason, and
 the plans already published stay online.
+
+`Bible Journal - Default Plans.csv` holds the app's own three plans. Keep
+their names as they are, because the app matches its reading plan PDFs to them.
