@@ -81,7 +81,8 @@ def load_plans():
         for row in read_rows(path):
             by_name.setdefault(row[0], []).append(row)
         for name, rows in by_name.items():
-            plan_id = slug(f"{church} {name}")
+            # A plan with no separate church name uses its own name for both.
+            plan_id = slug(name if church == name else f"{church} {name}")
             if not plan_id:
                 stop(f"{path.name}: the church or plan name needs some letters A-Z or numbers.")
             if any(p["id"] == plan_id for p in plans):
@@ -153,7 +154,8 @@ def main():
         segno.make(f'{base}/p/{p["id"]}/', error="m").save(str(folder / "qr.png"), scale=24, border=4)
         link = f'{SCHEME}://plan?id={quote(p["id"])}'
         detail = f'{weeks} week{"" if weeks == 1 else "s"}' + (f", starts {first[2]}" if first[2] else "")
-        body = (f'<h1>{esc(p["name"])}</h1><p class="dim">{esc(p["church"])}<br>{esc(detail)}</p>'
+        church_line = "" if p["church"] == p["name"] else f'{esc(p["church"])}<br>'
+        body = (f'<h1>{esc(p["name"])}</h1><p class="dim">{church_line}{esc(detail)}</p>'
                 f'<a class="btn" href="{esc(link)}">Open in Bible Journal</a>'
                 f"{get_app}"
                 f'<p class="dim">Bible Journal is for iPhone, iPad and Mac.</p>'
